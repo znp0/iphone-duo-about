@@ -1,0 +1,369 @@
+import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { createRoot } from 'react-dom/client';
+import Scene from './Scene';
+import { contentDelay, flyoverTiming } from './choreography';
+import {
+  comparisons, comparisonStorage, differences, formatMillions, formatPercent, slides,
+  sources, storagePrices, teamMembers, type Slide, type SourceId,
+} from './data';
+import './style.css';
+
+const optionLetters = ['A', 'B', 'C'];
+const priceTicks = [0, 20, 40, 60, 80];
+const priceScale = priceTicks.at(-1)! * 1_000_000;
+const number = (index: number) => String(index + 1).padStart(2, '0');
+
+function ControlIcon({ kind }: { kind: 'left' | 'right' | 'expand' | 'collapse' }) {
+  const paths = {
+    left: 'M19 12H5m6-6-6 6 6 6',
+    right: 'M5 12h14m-6-6 6 6-6 6',
+    expand: 'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',
+    collapse: 'M4 9h5V4m11 5h-5V4M9 20v-5H4m11 5v-5h5',
+  };
+  return (
+    <svg className="control-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d={paths[kind]} />
+    </svg>
+  );
+}
+
+function SourceLink({ source, full = false }: { source: SourceId; full?: boolean }) {
+  const item = sources[source];
+  return (
+    <a href={item.url} target="_blank" rel="noreferrer">
+      {full ? item.title : item.label}
+    </a>
+  );
+}
+
+function SourceLine({ items, hidden = false }: { items: readonly SourceId[]; hidden?: boolean }) {
+  return (
+    <p className={hidden ? 'source-line pending' : 'source-line'} aria-hidden={hidden || undefined}>
+      <span>Nguồn</span>
+      {items.map(source => <SourceLink key={source} source={source} />)}
+    </p>
+  );
+}
+
+function PriceChart() {
+  return (
+    <figure className="price-chart" aria-label={`Giá niêm yết của ba mẫu máy gập ${comparisonStorage}`}>
+      <figcaption>Giá niêm yết · Triệu đồng</figcaption>
+      {comparisons.map(({ name, price, source, featured }) => (
+        <div className={featured ? 'price-row featured' : 'price-row'} key={name}>
+          <div className="price-label">
+            <strong>{name}</strong>
+            <SourceLink source={source} />
+          </div>
+          <div className="price-track" aria-hidden="true">
+            <span className="price-bar" style={{ width: `${price / priceScale * 100}%` }}>
+              {formatMillions(price)}
+            </span>
+          </div>
+          <span className="sr-only">{formatMillions(price)} triệu đồng</span>
+        </div>
+      ))}
+      <div className="price-axis" aria-hidden="true">
+        <div className="axis-ticks">
+          {priceTicks.map(tick => (
+            <span key={tick} style={{ left: `${tick * 1_000_000 / priceScale * 100}%` }}>{tick}</span>
+          ))}
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+function GapFigure({ gap }: { gap: typeof differences[number] }) {
+  return (
+    <div className="gap-figure">
+      <strong>+{formatMillions(gap.difference)}</strong>
+      <span className="unit">triệu đồng</span>
+      <p>so với {gap.name} <b>+{formatPercent(gap.percent)}%</b></p>
+    </div>
+  );
+}
+
+function Points({ items }: { items: { title: string; text: string }[] }) {
+  return (
+    <dl className="points" style={{ '--point-count': items.length } as CSSProperties}>
+      {items.map(({ title, text }) => (
+        <div className="point" key={title}><dt>{title}</dt><dd>{text}</dd></div>
+      ))}
+    </dl>
+  );
+}
+
+function SlideBody({ slide, revealed }: { slide: Slide; revealed: boolean }) {
+  switch (slide.kind) {
+    case 'cover':
+      return teamMembers.length > 0 ? <p className="members">{teamMembers.join(' · ')}</p> : null;
+    case 'overview':
+      return (
+        <dl className="display-sizes">
+          <div><dt>Màn hình ngoài</dt><dd>5,4 inch</dd></div>
+          <div><dt>Màn hình trong</dt><dd>7,6 inch</dd></div>
+        </dl>
+      );
+    case 'compare':
+      return <PriceChart />;
+    case 'differences':
+      return <div className="gap-grid">{differences.map(gap => <GapFigure key={gap.name} gap={gap} />)}</div>;
+    case 'points':
+      return slide.points.length > 0 && <Points items={slide.points} />;
+    case 'limits':
+      return <div className="limit-grid"><GapFigure gap={differences[1]} /><Points items={slide.points} /></div>;
+    case 'tiers':
+      return (
+        <dl className="tier-grid">
+          {storagePrices.map(({ storage, price }) => (
+            <div key={storage} className={storage === comparisonStorage ? 'comparison-tier' : undefined}>
+              <dt>{storage}</dt>
+              <dd><strong>{formatMillions(price)}</strong><span className="unit">triệu đồng</span></dd>
+            </div>
+          ))}
+        </dl>
+      );
+    case 'proposals':
+      return (
+        <table className="proposal-table">
+          <thead><tr><th scope="col">Thay đổi</th><th scope="col">Lợi ích</th><th scope="col">Đánh đổi</th></tr></thead>
+          <tbody>
+            {slide.rows.map(item => (
+              <tr key={item.change}>
+                <th scope="row">{item.change}</th>
+                <td data-label="Lợi ích">{item.benefit}</td>
+                <td data-label="Đánh đổi">{item.tradeoff}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      );
+    case 'quiz': {
+      const { options, correct, explanation } = slide.quiz;
+      return (
+        <>
+          <ol className="options" type="A" aria-label="Các lựa chọn">
+            {options.map((option, index) => (
+              <li className={revealed && index === correct ? 'correct' : undefined} key={option}>
+                <span aria-hidden="true">{optionLetters[index]}</span>{option}
+              </li>
+            ))}
+          </ol>
+          <div className="quiz-explanation" aria-live="polite">
+            {revealed && <p><strong>Đáp án {optionLetters[correct]}.</strong> {explanation}</p>}
+          </div>
+        </>
+      );
+    }
+    default:
+      return null;
+  }
+}
+
+const sourceGroups = [
+  { title: 'Giá và sản phẩm', items: ['appleLaunch', 'appleStore', 'samsungStore', 'huaweiRetail'] },
+  { title: 'Chính sách thanh toán', items: ['tradeIn', 'financing'] },
+] as const;
+
+function SourcesPanel() {
+  return (
+    <aside className="sources-panel" aria-label="Nguồn tham khảo">
+      <h2>Nguồn tham khảo</h2>
+      {sourceGroups.map(group => (
+        <div className="source-group" key={group.title}>
+          <h3>{group.title}</h3>
+          <ul>{group.items.map(source => <li key={source}><SourceLink source={source} full /></li>)}</ul>
+        </div>
+      ))}
+    </aside>
+  );
+}
+
+function SlideContent({ slide, revealed, titleId }: { slide: Slide; revealed: boolean; titleId?: string }) {
+  return (
+    <div className={`slide-content layout-${slide.layout} kind-${slide.kind}`}>
+      <div className="slide-copy">
+        <p className="chapter">{slide.chapter}</p>
+        <h1 id={titleId}>
+          {slide.title}
+          {slide.accent && <span className="title-accent">{slide.accent}</span>}
+        </h1>
+        {slide.intro && <p className="intro">{slide.intro}</p>}
+        <SlideBody slide={slide} revealed={revealed} />
+        {slide.note && <p className="note">{slide.note}</p>}
+        {slide.sources && <SourceLine items={slide.sources} hidden={slide.kind === 'quiz' && !revealed} />}
+      </div>
+      {slide.kind === 'closing' && <SourcesPanel />}
+    </div>
+  );
+}
+
+type Navigation = { index: number; previous: number | null; revealed: boolean };
+
+function App() {
+  const [{ index, previous, revealed }, setNavigation] = useState<Navigation>({
+    index: 0,
+    previous: null,
+    revealed: false,
+  });
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [fullscreen, setFullscreen] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+  const markSceneReady = useCallback(() => setSceneReady(true), []);
+  const slide = slides[index];
+  const from = previous === null ? null : slides[previous].id;
+  const shouldReveal = slide.kind === 'quiz' && !revealed;
+  const flyover = !reduced && from === 'value' && slide.id === 'premium';
+
+  function next() {
+    if (!sceneReady) return;
+    setNavigation(state => {
+      if (slides[state.index].kind === 'quiz' && !state.revealed) return { ...state, revealed: true };
+      if (state.index >= slides.length - 1) return state;
+      return { index: state.index + 1, previous: state.index, revealed: false };
+    });
+  }
+
+  function back() {
+    if (!sceneReady) return;
+    setNavigation(state => state.index > 0
+      ? { index: state.index - 1, previous: state.index, revealed: false }
+      : state);
+  }
+
+  function first() {
+    if (!sceneReady) return;
+    setNavigation(state => state.index > 0
+      ? { index: 0, previous: state.index, revealed: false }
+      : state);
+  }
+
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    function update() { setReduced(preference.matches); }
+    update();
+    preference.addEventListener('change', update);
+    return () => preference.removeEventListener('change', update);
+  }, []);
+
+  useEffect(() => {
+    function handleKey(event: KeyboardEvent) {
+      if (!sceneReady) return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (event.key === ' ' && event.target instanceof HTMLElement && event.target.closest('button, a')) return;
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(event.key)) {
+        event.preventDefault();
+        // Holding the key must not skip the answer reveal.
+        if (!event.repeat) next();
+      } else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(event.key)) {
+        event.preventDefault();
+        if (!event.repeat) back();
+      }
+    }
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [sceneReady]);
+
+  useEffect(() => {
+    function update() { setFullscreen(Boolean(document.fullscreenElement)); }
+    document.addEventListener('fullscreenchange', update);
+    return () => document.removeEventListener('fullscreenchange', update);
+  }, []);
+
+  async function toggleFullscreen() {
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen();
+    } catch {
+      // Some embedded browsers block fullscreen. Keep the presentation usable.
+    }
+  }
+
+  return (
+    <>
+      <main
+        className={`deck theme-${slide.layout}${flyover ? ' flyover' : ''}${sceneReady ? '' : ' is-preparing'}`}
+        data-slide={slide.id}
+        inert={!sceneReady}
+        aria-busy={!sceneReady}
+        style={{
+          '--flyover-background': `${flyoverTiming.backgroundAt}s`,
+        } as CSSProperties}
+      >
+        <div className="glow" aria-hidden="true" />
+        <Scene from={from} slide={slide.id} reduced={reduced} onReady={markSceneReady} />
+        <div className="reading-shade" aria-hidden="true" />
+        <header className="topbar">
+          <button className="brand" onClick={first} aria-label="iPhone Duo · Về slide mở đầu">
+            <span className="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path d="M6 4h5.5C16.75 4 20 7 20 12s-3.25 8-8.5 8H6V4Z" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round" />
+                <path d="M10 7.5v9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity=".45" />
+              </svg>
+            </span>
+            <span>iPhone Duo</span>
+          </button>
+          <span>Nguyên lý Marketing · Nhóm 4</span>
+        </header>
+        {flyover && previous !== null && (
+          <section className="slide-frame outgoing-slide" aria-hidden="true" inert>
+            <SlideContent slide={slides[previous]} revealed={false} />
+          </section>
+        )}
+        <section
+          key={slide.id}
+          className={`slide-frame frame-${slide.layout}`}
+          style={{ '--copy-delay': `${reduced ? 0 : contentDelay(from, slide.id)}s` } as CSSProperties}
+          aria-labelledby="slide-title"
+        >
+          <SlideContent slide={slide} revealed={revealed} titleId="slide-title" />
+        </section>
+        <footer className="bottom-bar">
+          <div className="position" role="status">
+            <strong>{number(index)}</strong><span>/ {slides.length}</span>
+            <div className="progress" aria-hidden="true">
+              <div style={{ width: `${(index + 1) / slides.length * 100}%` }} />
+            </div>
+          </div>
+          <div className="controls" aria-label="Điều hướng slide">
+            {document.fullscreenEnabled && (
+              <button onClick={toggleFullscreen} aria-label={fullscreen ? 'Thoát toàn màn hình' : 'Toàn màn hình'}>
+                <ControlIcon kind={fullscreen ? 'collapse' : 'expand'} />
+              </button>
+            )}
+            <button onClick={back} disabled={index === 0} aria-label="Slide trước"><ControlIcon kind="left" /></button>
+            <button
+              className={shouldReveal ? 'show-answer' : undefined}
+              onClick={next}
+              disabled={index === slides.length - 1}
+              aria-label={shouldReveal ? 'Hiện đáp án' : 'Slide tiếp theo'}
+            >
+              {shouldReveal ? 'Hiện đáp án' : <ControlIcon kind="right" />}
+            </button>
+          </div>
+        </footer>
+      </main>
+      {!sceneReady && (
+        <div className="preparing" role="status" aria-live="polite">
+          <div className="preparing-content">
+            <span className="preparing-brand" aria-hidden="true">iPhone Duo</span>
+            <p>Chuẩn bị bài thuyết trình</p>
+            <div className="preparing-line" aria-hidden="true" />
+          </div>
+        </div>
+      )}
+      <div className="print-deck">
+        {slides.map((item, i) => (
+          <article className="print-slide" key={item.id}>
+            <div className="print-page">{number(i)} / {slides.length}</div>
+            <SlideContent slide={item} revealed />
+          </article>
+        ))}
+      </div>
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(<App />);
