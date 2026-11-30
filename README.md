@@ -17,6 +17,6 @@ npm run dev
 
 ## Trình chiếu
 
-Dùng phím mũi tên, Page Up/Down, Space hoặc các nút điều hướng. Với câu hỏi, lần tiến đầu hiện đáp án, lần tiếp theo chuyển slide. Nút toàn màn hình đổi giữa mở và thoát. In từ trình duyệt để lưu bản PDF đủ 20 slide, có đáp án và nguồn.
+Dùng phím mũi tên, Page Up/Down, Space hoặc các nút điều hướng. Với câu hỏi, lần tiến đầu hiện đáp án, lần tiếp theo chuyển slide. Nút toàn màn hình đổi giữa mở và thoát. In từ trình duyệt để lưu bản PDF đủ 21 slide, có đáp án và nguồn.
 
 Màn hình chuẩn bị đợi model, texture và shader sẵn sàng trước khi mở bài. Các model dùng chung một canvas xuyên suốt; chuyển động giảm khi người dùng bật chế độ giảm chuyển động. Nội dung HTML vẫn dùng được nếu WebGL hoặc model gặp lỗi.
