@@ -1,6 +1,6 @@
 # iPhone Duo — chiến lược và chính sách giá
 
-Bài thuyết trình web gồm 20 slide tiếng Việt cho môn Nguyên lý Marketing.
+Bài thuyết trình web gồm 21 slide tiếng Việt cho môn Nguyên lý Marketing.
 
 [Yêu cầu bài tập](docs/requirement.md) và [bản tham chiếu](docs/reference-plan.pdf): tài liệu gốc.
 
