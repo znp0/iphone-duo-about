@@ -70,8 +70,8 @@ const shots: Record<string, Shot> = {
   fit: {
     distance: 8, angle: 0,
     devices: {
-      0: device(-.42, -.35, 2.2, .11, .4, { roll: .1 }, 'bottom'),
-      1: device(.42, -.35, 2.2, .49, -.43, { roll: -.1 }, 'bottom'),
+      0: device(-.46, -.5, 1.95, .11, .4, { roll: .1 }, 'bottom'),
+      1: device(.46, -.5, 1.95, .49, -.43, { roll: -.1 }, 'bottom'),
     },
   },
   takeaways: { ...defaultShot, devices: { 1: corners[1], 2: corners[2] } },
@@ -133,7 +133,7 @@ export function contentDelay(from: string | null, to: string) {
   if (to === 'value' && from === 'external') return .7;
   if (to === 'quiz-price' && from === 'game') return .31;
   if (to === 'internal') return .25;
-  if (from === 'fit' && to === 'barrier') return .4;
+  if (from === 'storage' && to === 'barrier') return .4;
   return .045;
 }
 
