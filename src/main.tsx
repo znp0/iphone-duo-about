@@ -8,7 +8,7 @@ import {
 } from './data';
 import './style.css';
 
-const optionLetters = ['A', 'B', 'C'];
+const optionLetters = ['A', 'B', 'C', 'D'];
 const priceTicks = [0, 20, 40, 60, 80];
 const priceScale = priceTicks.at(-1)! * 1_000_000;
 const number = (index: number) => String(index + 1).padStart(2, '0');
@@ -47,8 +47,8 @@ function SourceLine({ items, hidden = false }: { items: readonly SourceId[]; hid
 
 function PriceChart() {
   return (
-    <figure className="price-chart" aria-label={`Giá niêm yết của ba mẫu máy gập ${comparisonStorage}`}>
-      <figcaption>Giá niêm yết · Triệu đồng</figcaption>
+    <figure className="price-chart" aria-label={`Giá tham chiếu của ${comparisons.length} mẫu máy gập ${comparisonStorage}`}>
+      <figcaption>Giá tham chiếu · Triệu đồng</figcaption>
       {comparisons.map(({ name, price, source, featured }) => (
         <div className={featured ? 'price-row featured' : 'price-row'} key={name}>
           <div className="price-label">
@@ -112,7 +112,7 @@ function SlideBody({ slide, revealed }: { slide: Slide; revealed: boolean }) {
     case 'points':
       return slide.points.length > 0 && <Points items={slide.points} />;
     case 'limits':
-      return <div className="limit-grid"><GapFigure gap={differences[1]} /><Points items={slide.points} /></div>;
+      return <div className="limit-grid"><GapFigure gap={differences[0]} /><Points items={slide.points} /></div>;
     case 'tiers':
       return (
         <dl className="tier-grid">
@@ -162,8 +162,8 @@ function SlideBody({ slide, revealed }: { slide: Slide; revealed: boolean }) {
 }
 
 const sourceGroups = [
-  { title: 'Giá và sản phẩm', items: ['appleLaunch', 'appleStore', 'samsungStore', 'huaweiRetail'] },
-  { title: 'Chính sách thanh toán', items: ['tradeIn', 'financing'] },
+  { title: 'Sản phẩm và giá', items: ['appleDuo', 'appleLaunch', 'appleStore', 'samsungFold', 'samsungUltra', 'oppoRetail', 'appleBuy', 'iphone18Pro'] },
+  { title: 'Chính sách mua hàng', items: ['tradeIn', 'financing', 'appleMusic'] },
 ] as const;
 
 function SourcesPanel() {
