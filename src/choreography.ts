@@ -133,7 +133,6 @@ export function contentDelay(from: string | null, to: string) {
   if (to === 'value' && from === 'external') return .7;
   if (to === 'quiz-price' && from === 'game') return .31;
   if (to === 'internal') return .25;
-  if (from === 'storage' && to === 'barrier') return .4;
   return .045;
 }
 

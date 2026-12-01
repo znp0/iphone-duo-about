@@ -319,8 +319,7 @@ export const slides: readonly Slide[] = [
   {
     id: 'game',
     chapter: 'Minigame',
-    title: '4 câu hỏi',
-    intro: 'Mỗi câu có bốn lựa chọn. Lớp có 15 giây chọn A, B, C hoặc D. Người dẫn công bố đáp án và giải thích cách suy luận.',
+    title: 'Câu hỏi',
     layout: 'corners',
     kind: 'game',
   },
@@ -379,8 +378,7 @@ export const slides: readonly Slide[] = [
   {
     id: 'closing',
     chapter: 'Tài liệu tham khảo',
-    title: 'Cảm ơn thầy cô và các bạn đã lắng nghe.',
-    intro: 'Nguồn: Apple, Samsung, Viettel Store. Giá tra cứu ngày 28/11/2026.',
+    title: 'Cảm ơn cô và các bạn đã lắng nghe.',
     layout: 'closing',
     kind: 'closing',
   },

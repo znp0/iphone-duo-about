@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import Scene from './Scene';
+import { DEFAULT_QUIZ_SECONDS, QuizDuration, QuizTimer } from './QuizTiming';
 import { contentDelay, flyoverTiming } from './choreography';
 import {
   comparisons, comparisonStorage, differences, formatMillions, formatPercent, slides,
@@ -94,8 +95,18 @@ function Points({ items }: { items: { title: string; text: string }[] }) {
   );
 }
 
-function SlideBody({ slide, revealed }: { slide: Slide; revealed: boolean }) {
+type QuizTiming = { seconds: number; onSecondsChange?: (seconds: number) => void; delay?: number };
+
+function SlideBody({ slide, revealed, quizTiming }: { slide: Slide; revealed: boolean; quizTiming?: QuizTiming }) {
   switch (slide.kind) {
+    case 'game':
+      return (
+        <p className="intro">
+          Mỗi câu có bốn lựa chọn. Lớp có{' '}
+          <QuizDuration seconds={quizTiming?.seconds ?? DEFAULT_QUIZ_SECONDS} onChange={quizTiming?.onSecondsChange} />
+          {' '}giây chọn A, B, C hoặc D. Người dẫn công bố đáp án và giải thích cách suy luận.
+        </p>
+      );
     case 'cover':
       return teamMembers.length > 0 ? <p className="members">{teamMembers.join(' · ')}</p> : null;
     case 'overview':
@@ -180,7 +191,7 @@ function SourcesPanel() {
   );
 }
 
-function SlideContent({ slide, revealed, titleId }: { slide: Slide; revealed: boolean; titleId?: string }) {
+function SlideContent({ slide, revealed, titleId, quizTiming }: { slide: Slide; revealed: boolean; titleId?: string; quizTiming?: QuizTiming }) {
   return (
     <div className={`slide-content layout-${slide.layout} kind-${slide.kind}`}>
       <div className="slide-copy">
@@ -190,7 +201,10 @@ function SlideContent({ slide, revealed, titleId }: { slide: Slide; revealed: bo
           {slide.accent && <span className="title-accent">{slide.accent}</span>}
         </h1>
         {slide.intro && <p className="intro">{slide.intro}</p>}
-        <SlideBody slide={slide} revealed={revealed} />
+        {slide.kind === 'quiz' && quizTiming?.delay !== undefined && (
+          <QuizTimer key={slide.id} seconds={quizTiming.seconds} revealed={revealed} delay={quizTiming.delay} />
+        )}
+        <SlideBody slide={slide} revealed={revealed} quizTiming={quizTiming} />
         {slide.note && <p className="note">{slide.note}</p>}
         {slide.sources && <SourceLine items={slide.sources} hidden={slide.kind === 'quiz' && !revealed} />}
       </div>
@@ -209,6 +223,7 @@ function App() {
   });
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [fullscreen, setFullscreen] = useState(false);
+  const [quizSeconds, setQuizSeconds] = useState(DEFAULT_QUIZ_SECONDS);
   const [sceneReady, setSceneReady] = useState(false);
   const markSceneReady = useCallback(() => setSceneReady(true), []);
   const slide = slides[index];
@@ -318,7 +333,12 @@ function App() {
           style={{ '--copy-delay': `${reduced ? 0 : contentDelay(from, slide.id)}s` } as CSSProperties}
           aria-labelledby="slide-title"
         >
-          <SlideContent slide={slide} revealed={revealed} titleId="slide-title" />
+          <SlideContent
+            slide={slide}
+            revealed={revealed}
+            titleId="slide-title"
+            quizTiming={{ seconds: quizSeconds, onSecondsChange: setQuizSeconds, delay: reduced ? 0 : contentDelay(from, slide.id) + .35 }}
+          />
         </section>
         <footer className="bottom-bar">
           <div className="position" role="status">
@@ -358,7 +378,7 @@ function App() {
         {slides.map((item, i) => (
           <article className="print-slide" key={item.id}>
             <div className="print-page">{number(i)} / {slides.length}</div>
-            <SlideContent slide={item} revealed />
+            <SlideContent slide={item} revealed quizTiming={{ seconds: quizSeconds }} />
           </article>
         ))}
       </div>
