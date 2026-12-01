@@ -171,12 +171,13 @@ function Phone({ slot, stage, slide, compact, prepared, activePhone, onPhoneClic
 type SceneProps = {
   from: string | null; slide: string; reduced: boolean; onReady: () => void;
   activePhone: number | null; onPhoneClick: (slot: number) => void; onCinemaReady: () => void;
+  onPhoneHover: (slot: number | null) => void;
   onCinemaReturned: () => void;
   eventSource: RefObject<HTMLElement | null>; playerSurface: RefObject<HTMLDivElement | null>;
   endingPrompt: boolean;
 };
 
-function StageView({ from, slide, reduced, surface, onReady, activePhone, onPhoneClick, onCinemaReady, onCinemaReturned, playerSurface, eventSource, endingPrompt }: SceneProps & { surface: RefObject<HTMLDivElement | null> }) {
+function StageView({ from, slide, reduced, surface, onReady, activePhone, onPhoneClick, onPhoneHover, onCinemaReady, onCinemaReturned, playerSurface, eventSource, endingPrompt }: SceneProps & { surface: RefObject<HTMLDivElement | null> }) {
   // A single Suspense boundary waits for both variants before mounting clones.
   useGLTF(modelUrls[0]);
   useGLTF(modelUrls[1]);
@@ -196,22 +197,25 @@ function StageView({ from, slide, reduced, surface, onReady, activePhone, onPhon
 
   const hoverPhone = (slot: number) => {
     if (hoveredPhone.current === slot && eventSource.current?.classList.contains('is-phone-hovered')) return;
+    if (hoveredPhone.current !== slot) onPhoneHover(slot);
     hoveredPhone.current = slot;
     eventSource.current?.classList.add('is-phone-hovered');
   };
   const endHover = (slot: number) => {
     if (hoveredPhone.current !== slot) return;
     hoveredPhone.current = null;
+    onPhoneHover(null);
     eventSource.current?.classList.remove('is-phone-hovered');
   };
   useLayoutEffect(() => {
     const clearHover = () => {
       hoveredPhone.current = null;
+      onPhoneHover(null);
       eventSource.current?.classList.remove('is-phone-hovered');
     };
     clearHover();
     return clearHover;
-  }, [slide, activePhone, prepared, eventSource]);
+  }, [slide, activePhone, prepared, eventSource, onPhoneHover]);
 
   useLayoutEffect(() => {
     const controller = new AbortController();

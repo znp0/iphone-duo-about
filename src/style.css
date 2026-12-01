@@ -103,7 +103,9 @@ button:focus-visible, a:focus-visible { outline: 2px solid #d1dcee; outline-offs
 .scene { z-index: 0; opacity: calc(var(--scene-opacity, 1) * var(--scene-base-opacity, 1)); }
 .deck.is-phone-hovered { cursor: pointer; }
 .deck:is(.is-cinema, .is-cinema-returning) .scene { z-index: 9; animation: none; --scene-base-opacity: 1; }
-.deck[data-scene='ending-peek']:not(.is-cinema, .is-cinema-returning) .scene { clip-path: inset(0 0 var(--bottom) 0); }
+/* Keep the lower frame masking the phone as it leaves the corner, even when
+   the canvas moves above the slide text for cinema. */
+.deck:is([data-slide='lessons'], [data-slide='closing']) .scene { clip-path: inset(0 0 var(--bottom) 0); }
 :is(.is-cinema, .is-cinema-returning) .reading-shade { visibility: hidden; }
 .phone-cinema-scrim { position: absolute; inset: 0; z-index: 8; background: #080b12ed; }
 .phone-cinema { position: absolute; inset: 0; z-index: 10; pointer-events: none; outline: none; }
@@ -388,7 +390,7 @@ button.agenda-entry:hover { border-color: var(--accent); background: #ffffff04; 
 
 .layout-closing { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 6vw, 5rem); align-items: center; }
 .layout-closing .slide-copy { transform: translateY(clamp(-1.5rem, -2.5vh, -.75rem)); }
-.ending-listen { display: inline; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-decoration: underline; text-decoration-thickness: .025em; text-underline-offset: .12em; text-decoration-color: var(--accent); animation: ending-glint 3.2s ease-in-out .6s infinite; }
+.ending-listen { position: relative; display: inline; border: 0; padding: 0; background: transparent; color: inherit; font: inherit; letter-spacing: inherit; text-decoration: underline; text-decoration-thickness: .025em; text-underline-offset: .12em; text-decoration-color: var(--accent); animation: ending-glint 3.2s ease-in-out .6s infinite; }
 .ending-listen:hover { color: var(--accent); }
 .ending-seen .ending-listen { animation: none; }
 @keyframes ending-glint {
@@ -397,6 +399,13 @@ button.agenda-entry:hover { border-color: var(--accent); background: #ffffff04; 
 }
 .ending-invitation { position: absolute; z-index: 4; left: clamp(7rem, 12vw, 12rem); bottom: calc(var(--bottom) + .9rem); min-height: 2.75rem; padding: .35rem .5rem; border: 0; background: transparent; color: var(--accent); font: italic 450 clamp(.95rem, 1.5vw, 1.25rem) var(--font-display); animation: ending-invitation-in .35s ease-out .45s both; }
 .ending-invitation:hover { color: var(--ink); }
+.ending-invitation.has-video-hint { animation: none; }
+.ending-video-tooltip { position: absolute; z-index: 5; left: 50%; bottom: calc(100% + .7rem); display: flex; align-items: center; gap: .55rem; width: max-content; max-width: min(22rem, 70vw); padding: .75rem .9rem; color: var(--ink); background: #141923f5; border: 1px solid var(--rule); box-shadow: 0 .5rem 2rem #0005; font: 500 .85rem/1.45 var(--font-body); letter-spacing: .015em; text-align: left; text-decoration: none; white-space: normal; pointer-events: none; visibility: hidden; opacity: 0; transform: translate(-50%, .25rem); transition: opacity .15s ease, transform .15s ease, visibility .15s; }
+.ending-video-tooltip svg { flex: 0 0 1rem; width: 1rem; height: 1rem; color: var(--accent); }
+.ending-listen:is(:hover, :focus-visible) .ending-video-tooltip,
+.ending-invitation:is(:hover, :focus-visible, .is-phone-hovered) .ending-video-tooltip { visibility: visible; opacity: 1; transform: translate(-50%, 0); }
+.ending-invitation .ending-video-tooltip { left: 0; max-width: min(22rem, calc(100vw - clamp(7rem, 12vw, 12rem) - var(--gutter))); transform: translateY(.25rem); }
+.ending-invitation:is(:hover, :focus-visible, .is-phone-hovered) .ending-video-tooltip { transform: translateY(0); }
 @keyframes ending-invitation-in { from { opacity: 0; transform: translateX(-.4rem); } to { opacity: 1; transform: translateX(0); } }
 .sources-panel { border-left: 1px solid var(--rule); padding-inline-start: clamp(1rem, 3vw, 2rem); }
 .sources-panel h2 { margin: 0; color: var(--ink); font: 500 clamp(1.15rem, 2.2vw, 1.8rem) var(--font-display); }
@@ -469,6 +478,7 @@ button.agenda-entry:hover { border-color: var(--accent); background: #ffffff04; 
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .ending-video-tooltip { transition: none; }
   .ending-listen, .ending-invitation { animation: none; }
   .phone-cinema-screen.is-ready { animation: none; }
   .quiz-timer-track > .is-ending { animation: none; }

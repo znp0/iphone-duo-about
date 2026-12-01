@@ -16,6 +16,19 @@ const number = (index: number) => String(index + 1).padStart(2, '0');
 const questionIds = slides.filter(slide => slide.kind === 'quiz').map(slide => slide.id);
 const endingHintDelayMs = 3500;
 const endingPromptDelayMs = 3000;
+const endingVideoTitle = 'CÁCH APPLE THU HÚT KHÁN GIẢ TRONG BUỔI RA MẮT';
+const cinemaVideos = {
+  rickroll: {
+    title: 'Rick Astley — Never Gonna Give You Up',
+    src: 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0',
+  },
+  apple: {
+    title: 'Apple — WWDC 2015',
+    src: 'https://www.youtube-nocookie.com/embed/_p8AsQhaVKI?start=574&autoplay=1&playsinline=1&rel=0',
+  },
+} as const;
+type CinemaVideo = keyof typeof cinemaVideos;
+type EndingSpot = 'phone' | 'listen';
 
 function ControlIcon({ kind }: { kind: 'left' | 'right' | 'expand' | 'collapse' }) {
   const paths = {
@@ -208,7 +221,16 @@ function SourcesPanel() {
   );
 }
 
-function SlideContent({ slide, revealed, titleId, quizTiming, onEndingClick, onNavigate }: { slide: Slide; revealed: boolean; titleId?: string; quizTiming?: QuizTiming; onEndingClick?: () => void; onNavigate?: (id: string) => void }) {
+function EndingVideoTooltip({ id }: { id: string }) {
+  return (
+    <span id={id} className="ending-video-tooltip" role="tooltip">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3 13 8 5 13Z" fill="currentColor" /></svg>
+      <span>{endingVideoTitle}</span>
+    </span>
+  );
+}
+
+function SlideContent({ slide, revealed, titleId, quizTiming, onEndingClick, endingVideoHint, onNavigate }: { slide: Slide; revealed: boolean; titleId?: string; quizTiming?: QuizTiming; onEndingClick?: () => void; endingVideoHint?: boolean; onNavigate?: (id: string) => void }) {
   const [beforeListen, afterListen] = slide.title.split('lắng nghe');
   return (
     <div className={`slide-content layout-${slide.layout} kind-${slide.kind}`}>
@@ -216,7 +238,10 @@ function SlideContent({ slide, revealed, titleId, quizTiming, onEndingClick, onN
         <p className="chapter">{slide.chapter}</p>
         <h1 id={titleId}>
           {slide.kind === 'closing' && onEndingClick ? (
-            <>{beforeListen}<button type="button" className="ending-listen" onClick={onEndingClick}>lắng nghe</button>{afterListen}</>
+            <>{beforeListen}<button type="button" className="ending-listen" onClick={onEndingClick} aria-describedby={endingVideoHint ? 'ending-listen-video' : undefined}>
+              lắng nghe
+              {endingVideoHint && <EndingVideoTooltip id="ending-listen-video" />}
+            </button>{afterListen}</>
           ) : slide.title}
           {slide.accent && <span className="title-accent">{slide.accent}</span>}
         </h1>
@@ -246,19 +271,21 @@ function App() {
   const [fullscreen, setFullscreen] = useState(false);
   const [quizSeconds, setQuizSeconds] = useState(DEFAULT_QUIZ_SECONDS);
   const [sceneReady, setSceneReady] = useState(false);
-  const [phoneCinema, setPhoneCinema] = useState<{ slot: number; ready: boolean } | null>(null);
+  const [phoneCinema, setPhoneCinema] = useState<{ slot: number; ready: boolean; video: CinemaVideo } | null>(null);
   const [cinemaReturning, setCinemaReturning] = useState(false);
   const [endingPeek, setEndingPeek] = useState(false);
   const [endingPrompt, setEndingPrompt] = useState(false);
   const [easterEggSeen, setEasterEggSeen] = useState(false);
+  const [endingVisits, setEndingVisits] = useState<EndingSpot[]>([]);
+  const [hoveredPhone, setHoveredPhone] = useState<number | null>(null);
   const deck = useRef<HTMLElement>(null);
   const playerSurface = useRef<HTMLDivElement>(null);
   const cinemaDialog = useRef<HTMLDivElement>(null);
   const cinemaClose = useRef<HTMLButtonElement>(null);
   const cinemaPlayer = useRef<HTMLIFrameElement>(null);
-  const openCinema = useCallback((slot: number) => {
+  const openCinema = useCallback((slot: number, video: CinemaVideo = 'rickroll') => {
     setEasterEggSeen(true);
-    setPhoneCinema(current => current ?? { slot, ready: false });
+    setPhoneCinema(current => current ?? { slot, ready: false, video });
   }, []);
   const closeCinema = useCallback(() => {
     setCinemaReturning(true);
@@ -276,9 +303,27 @@ function App() {
   const presentationComplete = fullscreen && questionIds.length > 0 && questionIds.every(id => presentationAnswers.includes(id));
   const endingEligible = slide.kind === 'closing' || slide.kind === 'recap';
   const endingAttention = presentationComplete && !easterEggSeen;
-  const showEndingPeek = endingAttention && endingEligible && endingPeek;
+  const remainingEndingSpot = endingVisits.length === 1 ? (endingVisits[0] === 'phone' ? 'listen' : 'phone') : null;
+  const endingFollowup = presentationComplete && endingEligible && !cinemaBusy ? remainingEndingSpot : null;
+  const showEndingPeek = endingEligible && ((endingAttention && endingPeek) || endingFollowup === 'phone');
   const sceneSlide = showEndingPeek ? 'ending-peek' : slide.id;
   const isClosing = slide.kind === 'closing';
+
+  const openEndingCinema = useCallback((spot: EndingSpot) => {
+    if (cinemaBusy) return;
+    setEndingVisits(visits => visits.includes(spot) ? visits : [...visits, spot]);
+    openCinema(0, spot === remainingEndingSpot ? 'apple' : 'rickroll');
+  }, [cinemaBusy, remainingEndingSpot, openCinema]);
+
+  const handlePhoneClick = useCallback((slot: number) => {
+    if (cinemaBusy) return;
+    if (presentationComplete && endingEligible && sceneSlide === 'ending-peek') openEndingCinema('phone');
+    else openCinema(slot);
+  }, [cinemaBusy, presentationComplete, endingEligible, sceneSlide, openEndingCinema, openCinema]);
+
+  const handlePhoneHover = useCallback((slot: number | null) => {
+    setHoveredPhone(endingFollowup === 'phone' ? slot : null);
+  }, [endingFollowup]);
 
   useLayoutEffect(() => {
     if (!endingEligible || !endingAttention) {
@@ -418,7 +463,7 @@ function App() {
         } as CSSProperties}
       >
         <div className="glow" aria-hidden="true" />
-        <Scene from={from} slide={sceneSlide} reduced={reduced} onReady={markSceneReady} activePhone={phoneCinema?.slot ?? null} onPhoneClick={openCinema} onCinemaReady={cinemaReady} onCinemaReturned={cinemaReturned} eventSource={deck} playerSurface={playerSurface} endingPrompt={endingPrompt} />
+        <Scene from={from} slide={sceneSlide} reduced={reduced} onReady={markSceneReady} activePhone={phoneCinema?.slot ?? null} onPhoneClick={handlePhoneClick} onPhoneHover={handlePhoneHover} onCinemaReady={cinemaReady} onCinemaReturned={cinemaReturned} eventSource={deck} playerSurface={playerSurface} endingPrompt={endingPrompt} />
         <div className="reading-shade" aria-hidden="true" />
         <header className="topbar" inert={cinemaBusy}>
           <button className="brand" onClick={first} aria-label="iPhone Duo · Về slide mở đầu">
@@ -448,7 +493,8 @@ function App() {
             slide={slide}
             revealed={revealed}
             titleId="slide-title"
-            onEndingClick={presentationComplete ? () => openCinema(0) : undefined}
+            onEndingClick={presentationComplete ? () => openEndingCinema('listen') : undefined}
+            endingVideoHint={endingFollowup === 'listen'}
             onNavigate={goToSlide}
             quizTiming={{ seconds: quizSeconds, onSecondsChange: setQuizSeconds, delay: reduced ? 0 : contentDelay(from, slide.id) + .35 }}
           />
@@ -478,8 +524,15 @@ function App() {
           </div>
         </footer>
         {showEndingPeek && slide.kind === 'closing' && !cinemaOpen && (
-          <button className="ending-invitation" type="button" onClick={() => openCinema(0)} aria-label="One more thing… Mở điện thoại">
+          <button
+            className={`ending-invitation${endingFollowup === 'phone' ? ' has-video-hint' : ''}${hoveredPhone === 0 ? ' is-phone-hovered' : ''}`}
+            type="button"
+            onClick={() => openEndingCinema('phone')}
+            aria-label="One more thing… Mở điện thoại"
+            aria-describedby={endingFollowup === 'phone' ? 'ending-phone-video' : undefined}
+          >
             One more thing…
+            {endingFollowup === 'phone' && <EndingVideoTooltip id="ending-phone-video" />}
           </button>
         )}
         {phoneCinema && (
@@ -506,8 +559,8 @@ function App() {
                 {phoneCinema.ready && (
                   <iframe
                     ref={cinemaPlayer}
-                    title="Rick Astley — Never Gonna Give You Up"
-                    src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0"
+                    title={cinemaVideos[phoneCinema.video].title}
+                    src={cinemaVideos[phoneCinema.video].src}
                     allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                     allowFullScreen
                     referrerPolicy="strict-origin-when-cross-origin"
