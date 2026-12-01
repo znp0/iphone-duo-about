@@ -97,8 +97,21 @@ function Points({ items }: { items: { title: string; text: string }[] }) {
 
 type QuizTiming = { seconds: number; onSecondsChange?: (seconds: number) => void; delay?: number };
 
-function SlideBody({ slide, revealed, quizTiming }: { slide: Slide; revealed: boolean; quizTiming?: QuizTiming }) {
+function SlideBody({ slide, revealed, quizTiming, onNavigate }: { slide: Slide; revealed: boolean; quizTiming?: QuizTiming; onNavigate?: (id: string) => void }) {
   switch (slide.kind) {
+    case 'agenda':
+      return (
+        <ol className="agenda-list">
+          {slide.sections.map(({ title, text, target }) => {
+            const content = <><span className="agenda-page" aria-hidden="true">{number(slides.findIndex(item => item.id === target))}</span><span className="agenda-text"><strong>{title}</strong><span>{text}</span></span></>;
+            return (
+              <li key={target}>
+                {onNavigate ? <button type="button" className="agenda-entry" onClick={() => onNavigate(target)}>{content}</button> : <div className="agenda-entry">{content}</div>}
+              </li>
+            );
+          })}
+        </ol>
+      );
     case 'game':
       return (
         <p className="intro">
@@ -121,6 +134,7 @@ function SlideBody({ slide, revealed, quizTiming }: { slide: Slide; revealed: bo
     case 'differences':
       return <div className="gap-grid">{differences.map(gap => <GapFigure key={gap.name} gap={gap} />)}</div>;
     case 'points':
+    case 'recap':
       return slide.points.length > 0 && <Points items={slide.points} />;
     case 'limits':
       return <div className="limit-grid"><GapFigure gap={differences[0]} /><Points items={slide.points} /></div>;
@@ -173,7 +187,7 @@ function SlideBody({ slide, revealed, quizTiming }: { slide: Slide; revealed: bo
 }
 
 const sourceGroups = [
-  { title: 'Sản phẩm và giá', items: ['appleDuo', 'appleLaunch', 'appleStore', 'samsungFold', 'samsungUltra', 'oppoRetail', 'appleBuy', 'iphone18Pro'] },
+  { title: 'Sản phẩm và giá', items: ['appleDuo', 'appleLaunch', 'appleStore', 'samsungFold', 'huawei', 'oppoRetail', 'appleBuy', 'iphone18Pro'] },
   { title: 'Chính sách mua hàng', items: ['tradeIn', 'financing', 'appleMusic'] },
 ] as const;
 
@@ -191,7 +205,7 @@ function SourcesPanel() {
   );
 }
 
-function SlideContent({ slide, revealed, titleId, quizTiming }: { slide: Slide; revealed: boolean; titleId?: string; quizTiming?: QuizTiming }) {
+function SlideContent({ slide, revealed, titleId, quizTiming, onNavigate }: { slide: Slide; revealed: boolean; titleId?: string; quizTiming?: QuizTiming; onNavigate?: (id: string) => void }) {
   return (
     <div className={`slide-content layout-${slide.layout} kind-${slide.kind}`}>
       <div className="slide-copy">
@@ -204,7 +218,7 @@ function SlideContent({ slide, revealed, titleId, quizTiming }: { slide: Slide; 
         {slide.kind === 'quiz' && quizTiming?.delay !== undefined && (
           <QuizTimer key={slide.id} seconds={quizTiming.seconds} revealed={revealed} delay={quizTiming.delay} />
         )}
-        <SlideBody slide={slide} revealed={revealed} quizTiming={quizTiming} />
+        <SlideBody slide={slide} revealed={revealed} quizTiming={quizTiming} onNavigate={onNavigate} />
         {slide.note && <p className="note">{slide.note}</p>}
         {slide.sources && <SourceLine items={slide.sources} hidden={slide.kind === 'quiz' && !revealed} />}
       </div>
@@ -230,6 +244,13 @@ function App() {
   const from = previous === null ? null : slides[previous].id;
   const shouldReveal = slide.kind === 'quiz' && !revealed;
   const flyover = !reduced && from === 'value' && slide.id === 'premium';
+
+  function goToSlide(id: string) {
+    if (!sceneReady) return;
+    const target = slides.findIndex(item => item.id === id);
+    if (target < 0) return;
+    setNavigation(state => state.index === target ? state : { index: target, previous: state.index, revealed: false });
+  }
 
   function next() {
     if (!sceneReady) return;
@@ -337,6 +358,7 @@ function App() {
             slide={slide}
             revealed={revealed}
             titleId="slide-title"
+            onNavigate={goToSlide}
             quizTiming={{ seconds: quizSeconds, onSecondsChange: setQuizSeconds, delay: reduced ? 0 : contentDelay(from, slide.id) + .35 }}
           />
         </section>

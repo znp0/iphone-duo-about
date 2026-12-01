@@ -19,10 +19,10 @@ export const sources = {
     title: '[4] Samsung Việt Nam · Mua Galaxy Z Fold8',
     url: 'https://www.samsung.com/vn/smartphones/galaxy-z-fold8/buy/',
   },
-  samsungUltra: {
-    label: 'Samsung – Fold8 Ultra',
-    title: '[5] Samsung Việt Nam · Mua Galaxy Z Fold8 Ultra',
-    url: 'https://www.samsung.com/vn/smartphones/galaxy-z-fold8-ultra/buy/',
+  huawei: {
+    label: 'CellphoneS – Huawei',
+    title: '[5] CellphoneS · Huawei Mate X7 16GB/512GB, giá niêm yết',
+    url: 'https://cellphones.com.vn/sforum/cellphones-mo-ban-huawei-mate-x7',
   },
   oppoRetail: {
     label: 'Viettel Store',
@@ -72,7 +72,7 @@ export const sources = {
 };
 
 export type SourceId = keyof typeof sources;
-const comparisonSources = ['appleStore', 'samsungFold', 'samsungUltra', 'oppoRetail'] as const;
+const comparisonSources = ['appleStore', 'samsungFold', 'huawei', 'oppoRetail'] as const;
 export const teamMembers: string[] = [];
 
 export const storagePrices = [
@@ -86,11 +86,11 @@ const [baseDuo, comparisonDuo] = storagePrices;
 export const comparisonStorage = comparisonDuo.storage;
 const duo = { name: 'iPhone Duo', price: comparisonDuo.price, source: 'appleStore', featured: true } as const;
 const fold = { name: 'Galaxy Z Fold8', price: 52_990_000, source: 'samsungFold', featured: false } as const;
-const ultra = { name: 'Galaxy Z Fold8 Ultra', price: 58_990_000, source: 'samsungUltra', featured: false } as const;
+const mateX7 = { name: 'Huawei Mate X7', price: 54_990_000, source: 'huawei', featured: false } as const;
 const findN6 = { name: 'OPPO Find N6', price: 64_990_000, source: 'oppoRetail', featured: false } as const;
 
-export const comparisons = [duo, fold, ultra, findN6];
-export const differences = [fold, ultra, findN6].map(({ name, price }) => ({
+export const comparisons = [duo, fold, mateX7, findN6];
+export const differences = [fold, mateX7, findN6].map(({ name, price }) => ({
   name,
   difference: duo.price - price,
   percent: ((duo.price - price) / price) * 100,
@@ -114,6 +114,8 @@ type Quiz = {
 type SlideContent =
   | { kind: 'cover' | 'overview' | 'compare' | 'differences' | 'tiers' | 'game' | 'closing' }
   | { kind: 'points'; points: Point[] }
+  | { kind: 'recap'; points: Point[] }
+  | { kind: 'agenda'; sections: { title: string; text: string; target: string }[] }
   | { kind: 'limits'; points: Point[] }
   | { kind: 'proposals'; rows: { change: string; benefit: string; tradeoff: string }[] }
   | { kind: 'quiz'; quiz: Quiz };
@@ -140,6 +142,21 @@ export const slides: readonly Slide[] = [
     kind: 'cover',
   },
   {
+    id: 'agenda',
+    chapter: 'Mục lục',
+    title: 'Nội dung trình bày',
+    sections: [
+      { title: 'Sản phẩm và thị trường', text: 'Duo và giá máy gập cùng phân khúc.', target: 'product' },
+      { title: 'Yếu tố định giá', text: 'Chi phí, định vị và khách hàng.', target: 'internal' },
+      { title: 'Chiến lược và chính sách giá', text: 'Hớt váng, phiên bản và hỗ trợ mua.', target: 'value' },
+      { title: 'Đánh giá và đề xuất', text: 'Điểm mạnh, hạn chế và đề xuất.', target: 'storage' },
+      { title: 'Câu hỏi tương tác', text: 'Vận dụng kiến thức vừa học.', target: 'game' },
+      { title: 'Bài học rút ra', text: 'Ba nguyên tắc phân tích mức giá.', target: 'lessons' },
+    ],
+    layout: 'stage',
+    kind: 'agenda',
+  },
+  {
     id: 'product',
     chapter: 'Giới thiệu sản phẩm',
     title: 'Mẫu iPhone gập đầu tiên của Apple',
@@ -153,7 +170,7 @@ export const slides: readonly Slide[] = [
     chapter: 'So sánh giá',
     title: 'So sánh giá với đối thủ',
     intro: 'Điện thoại gập dạng sách · Đơn vị: triệu đồng',
-    note: `Bản ${comparisonStorage} · Giá tham chiếu trước ưu đãi có điều kiện · Việt Nam, 28/11/2026. Giá OPPO là giá nhà bán lẻ.`,
+    note: `Bản ${comparisonStorage} · Mốc so sánh: Việt Nam, 28/11/2026. Huawei dùng giá niêm yết công bố mở bán; OPPO dùng giá nhà bán lẻ. Các giá chưa tính ưu đãi có điều kiện.`,
     layout: 'stage',
     kind: 'compare',
   },
@@ -188,10 +205,10 @@ export const slides: readonly Slide[] = [
     points: [
       { title: 'Giá trị cảm nhận', text: 'Trải nghiệm, thiết kế, đa nhiệm và tích hợp hệ sinh thái.' },
       { title: 'Khách hàng mục tiêu', text: 'Người chi trả cao, doanh nhân, người yêu công nghệ, khách trung thành với Apple.' },
-      { title: 'Giá đối thủ', text: 'Samsung và OPPO có máy gập giá thấp hơn Duo.' },
+      { title: 'Giá đối thủ', text: 'Samsung, Huawei và OPPO có máy gập giá thấp hơn Duo.' },
       { title: 'Khả năng chi trả', text: 'Giá gần 65 triệu đồng là rào cản với ngân sách trung bình.' },
     ],
-    sources: ['samsungFold', 'samsungUltra', 'oppoRetail', 'openstaxPolicy'],
+    sources: ['samsungFold', 'huawei', 'oppoRetail', 'openstaxPolicy'],
     layout: 'corners',
     kind: 'points',
   },
@@ -277,7 +294,7 @@ export const slides: readonly Slide[] = [
       { title: 'Giá khởi điểm cao', text: 'Gần 65 triệu đồng thu hẹp nhóm khách có thể mua.' },
       { title: 'Áp lực cạnh tranh', text: 'Fold8 rẻ hơn 18,509 triệu đồng ở bản 512GB.' },
       { title: 'Chênh lệch dung lượng', text: 'Bản 2TB cao hơn bản 256GB 39 triệu đồng.' },
-      { title: 'Rủi ro thế hệ đầu', text: 'Khách có thể lo về độ bền, bảo hành và sửa chữa. Đây là nhận định của nhóm.' },
+      { title: 'Rủi ro thế hệ đầu', text: 'Khách có thể lo về độ bền, bảo hành và sửa chữa.' },
     ],
     sources: ['appleStore', 'samsungFold'],
     layout: 'stage',
@@ -306,13 +323,13 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'takeaways',
-    chapter: 'Kết luận và bài học',
+    chapter: 'Kết luận',
     title: 'Giá cao phù hợp khi khách cảm nhận đủ khác biệt',
     points: [
-      { title: 'Bài học 1', text: 'Giá phải gắn với giá trị và định vị.' },
-      { title: 'Bài học 2', text: 'Quản trị giá linh hoạt, theo dõi lợi nhuận và phản ứng khách hàng.' },
+      { title: 'Điểm tựa của mức giá', text: 'Thiết kế gập, trải nghiệm iOS và hệ sinh thái cùng hỗ trợ định vị cao cấp.' },
+      { title: 'Điều kiện để thuyết phục', text: 'Khách hàng phải thấy đủ lợi ích để chấp nhận phần giá cao hơn đối thủ.' },
     ],
-    sources: ['openstaxPolicy', 'openstaxNew', 'openstaxTactics'],
+    sources: ['appleDuo', 'openstaxPolicy', 'openstaxNew', 'openstaxTactics'],
     layout: 'corners',
     kind: 'points',
   },
@@ -374,6 +391,19 @@ export const slides: readonly Slide[] = [
     sources: ['tradeIn'],
     layout: 'stage',
     kind: 'quiz',
+  },
+  {
+    id: 'lessons',
+    chapter: 'Bài học rút ra',
+    title: 'Ba điều cần nhớ về định giá',
+    points: [
+      { title: 'So sánh cùng điều kiện', text: 'Cùng dung lượng, thị trường và loại giá. Tách giá niêm yết khỏi giá sau ưu đãi.' },
+      { title: 'Giải thích giá bằng giá trị', text: 'Giá cao cần gắn với lợi ích khách hàng cảm nhận. Một mức giá cao chưa đủ để khẳng định chiến lược hớt váng.' },
+      { title: 'Đo hiệu quả sau điều chỉnh', text: 'Thu cũ và trả góp cần được đánh giá qua chuyển đổi, tổng tiền khách trả và lợi nhuận sau ưu đãi.' },
+    ],
+    sources: ['openstaxPolicy', 'openstaxNew', 'openstaxTactics'],
+    layout: 'stage',
+    kind: 'recap',
   },
   {
     id: 'closing',

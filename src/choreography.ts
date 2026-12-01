@@ -43,8 +43,8 @@ const shots: Record<string, Shot> = {
   product: {
     distance: 8, angle: 0,
     devices: {
-      0: device(.42, -.35, 2.15, .31, -.33, { roll: -.1 }, 'bottom'),
-      1: device(-.42, -.35, 2.15, .499, -.39, { roll: .13 }),
+      0: device(.42, -.43, 2.15, .31, -.33, { roll: -.1 }, 'bottom'),
+      1: device(-.42, -.43, 2.15, .499, -.39, { roll: .13 }),
     },
   },
   internal: {
@@ -97,7 +97,7 @@ function mobilePose(id: string, pose: Pose, exit: Exit, ratio: number): Pose {
     return { ...pose, x: .2, y: -.23, size: ratio * 6.2 };
   }
   if (id === 'product' || id === 'fit') {
-    return { ...pose, x: Math.sign(pose.x) * .48, y: -.52, size: Math.min(pose.size, ratio * 2.05) };
+    return { ...pose, x: Math.sign(pose.x) * .48, y: id === 'product' ? -.58 : -.52, size: Math.min(pose.size, ratio * 2.05) };
   }
   if (id === 'payment') {
     return { ...pose, x: 0, y: -.46, size: Math.min(pose.size, ratio * 3.2) };
@@ -128,6 +128,7 @@ function outside(pose: Pose, exit: Exit, ratio: number): Pose {
 }
 
 export function contentDelay(from: string | null, to: string) {
+  if (from === 'cover' && to === 'agenda') return .3;
   if (from === 'value' && to === 'premium') return flyoverTiming.copyAt;
   if (from === 'product' && to === 'prices') return .78;
   if (to === 'value' && from === 'external') return .7;
