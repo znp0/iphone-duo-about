@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import Scene from './Scene';
 import { DEFAULT_QUIZ_SECONDS, QuizDuration, QuizTimer } from './QuizTiming';
@@ -13,6 +13,9 @@ const optionLetters = ['A', 'B', 'C', 'D'];
 const priceTicks = [0, 20, 40, 60, 80];
 const priceScale = priceTicks.at(-1)! * 1_000_000;
 const number = (index: number) => String(index + 1).padStart(2, '0');
+const questionIds = slides.filter(slide => slide.kind === 'quiz').map(slide => slide.id);
+const endingHintDelayMs = 3500;
+const endingPromptDelayMs = 3000;
 
 function ControlIcon({ kind }: { kind: 'left' | 'right' | 'expand' | 'collapse' }) {
   const paths = {
@@ -205,13 +208,16 @@ function SourcesPanel() {
   );
 }
 
-function SlideContent({ slide, revealed, titleId, quizTiming, onNavigate }: { slide: Slide; revealed: boolean; titleId?: string; quizTiming?: QuizTiming; onNavigate?: (id: string) => void }) {
+function SlideContent({ slide, revealed, titleId, quizTiming, onEndingClick, onNavigate }: { slide: Slide; revealed: boolean; titleId?: string; quizTiming?: QuizTiming; onEndingClick?: () => void; onNavigate?: (id: string) => void }) {
+  const [beforeListen, afterListen] = slide.title.split('lắng nghe');
   return (
     <div className={`slide-content layout-${slide.layout} kind-${slide.kind}`}>
       <div className="slide-copy">
         <p className="chapter">{slide.chapter}</p>
         <h1 id={titleId}>
-          {slide.title}
+          {slide.kind === 'closing' && onEndingClick ? (
+            <>{beforeListen}<button type="button" className="ending-listen" onClick={onEndingClick}>lắng nghe</button>{afterListen}</>
+          ) : slide.title}
           {slide.accent && <span className="title-accent">{slide.accent}</span>}
         </h1>
         {slide.intro && <p className="intro">{slide.intro}</p>}
@@ -227,51 +233,112 @@ function SlideContent({ slide, revealed, titleId, quizTiming, onNavigate }: { sl
   );
 }
 
-type Navigation = { index: number; previous: number | null; revealed: boolean };
+type Navigation = { index: number; previous: number | null; revealed: boolean; presentationAnswers: string[] };
 
 function App() {
-  const [{ index, previous, revealed }, setNavigation] = useState<Navigation>({
+  const [{ index, previous, revealed, presentationAnswers }, setNavigation] = useState<Navigation>({
     index: 0,
     previous: null,
     revealed: false,
+    presentationAnswers: [],
   });
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
   const [fullscreen, setFullscreen] = useState(false);
   const [quizSeconds, setQuizSeconds] = useState(DEFAULT_QUIZ_SECONDS);
   const [sceneReady, setSceneReady] = useState(false);
+  const [phoneCinema, setPhoneCinema] = useState<{ slot: number; ready: boolean } | null>(null);
+  const [cinemaReturning, setCinemaReturning] = useState(false);
+  const [endingPeek, setEndingPeek] = useState(false);
+  const [endingPrompt, setEndingPrompt] = useState(false);
+  const [easterEggSeen, setEasterEggSeen] = useState(false);
+  const deck = useRef<HTMLElement>(null);
+  const playerSurface = useRef<HTMLDivElement>(null);
+  const cinemaDialog = useRef<HTMLDivElement>(null);
+  const cinemaClose = useRef<HTMLButtonElement>(null);
+  const cinemaPlayer = useRef<HTMLIFrameElement>(null);
+  const openCinema = useCallback((slot: number) => {
+    setEasterEggSeen(true);
+    setPhoneCinema(current => current ?? { slot, ready: false });
+  }, []);
+  const closeCinema = useCallback(() => {
+    setCinemaReturning(true);
+    setPhoneCinema(null);
+  }, []);
+  const cinemaReturned = useCallback(() => setCinemaReturning(false), []);
+  const cinemaReady = useCallback(() => setPhoneCinema(current => current && !current.ready ? { ...current, ready: true } : current), []);
+  const cinemaOpen = phoneCinema !== null;
+  const cinemaBusy = cinemaOpen || cinemaReturning;
   const markSceneReady = useCallback(() => setSceneReady(true), []);
   const slide = slides[index];
   const from = previous === null ? null : slides[previous].id;
   const shouldReveal = slide.kind === 'quiz' && !revealed;
   const flyover = !reduced && from === 'value' && slide.id === 'premium';
+  const presentationComplete = fullscreen && questionIds.length > 0 && questionIds.every(id => presentationAnswers.includes(id));
+  const endingEligible = slide.kind === 'closing' || slide.kind === 'recap';
+  const endingAttention = presentationComplete && !easterEggSeen;
+  const showEndingPeek = endingAttention && endingEligible && endingPeek;
+  const sceneSlide = showEndingPeek ? 'ending-peek' : slide.id;
+  const isClosing = slide.kind === 'closing';
+
+  useLayoutEffect(() => {
+    if (!endingEligible || !endingAttention) {
+      setEndingPeek(false);
+      return;
+    }
+    // Start at the slide commit, without waiting for passive effects. Keep
+    // the same deadline when moving from the recap into the closing.
+    const timeout = window.setTimeout(() => setEndingPeek(true), endingHintDelayMs);
+    return () => window.clearTimeout(timeout);
+  }, [endingEligible, endingAttention]);
+
+  useEffect(() => {
+    if (!isClosing || !endingAttention) {
+      setEndingPrompt(false);
+      return;
+    }
+    const timeout = window.setTimeout(() => setEndingPrompt(true), endingPromptDelayMs);
+    return () => window.clearTimeout(timeout);
+  }, [isClosing, endingAttention]);
 
   function goToSlide(id: string) {
-    if (!sceneReady) return;
+    if (!sceneReady || cinemaBusy) return;
     const target = slides.findIndex(item => item.id === id);
     if (target < 0) return;
-    setNavigation(state => state.index === target ? state : { index: target, previous: state.index, revealed: false });
+    setNavigation(state => state.index === target ? state : { ...state, index: target, previous: state.index, revealed: false });
   }
 
   function next() {
-    if (!sceneReady) return;
+    if (!sceneReady || cinemaBusy) return;
+    // Read at the actual reveal action, including keyboard navigation. Entering
+    // fullscreen later must not count answers already revealed in preview.
+    const presenting = Boolean(document.fullscreenElement);
     setNavigation(state => {
-      if (slides[state.index].kind === 'quiz' && !state.revealed) return { ...state, revealed: true };
+      const current = slides[state.index];
+      if (current.kind === 'quiz' && !state.revealed) {
+        return {
+          ...state,
+          revealed: true,
+          presentationAnswers: presenting && !state.presentationAnswers.includes(current.id)
+            ? [...state.presentationAnswers, current.id]
+            : state.presentationAnswers,
+        };
+      }
       if (state.index >= slides.length - 1) return state;
-      return { index: state.index + 1, previous: state.index, revealed: false };
+      return { ...state, index: state.index + 1, previous: state.index, revealed: false };
     });
   }
 
   function back() {
-    if (!sceneReady) return;
+    if (!sceneReady || cinemaBusy) return;
     setNavigation(state => state.index > 0
-      ? { index: state.index - 1, previous: state.index, revealed: false }
+      ? { ...state, index: state.index - 1, previous: state.index, revealed: false }
       : state);
   }
 
   function first() {
-    if (!sceneReady) return;
+    if (!sceneReady || cinemaBusy) return;
     setNavigation(state => state.index > 0
-      ? { index: 0, previous: state.index, revealed: false }
+      ? { ...state, index: 0, previous: state.index, revealed: false, presentationAnswers: [] }
       : state);
   }
 
@@ -286,6 +353,10 @@ function App() {
   useEffect(() => {
     function handleKey(event: KeyboardEvent) {
       if (!sceneReady) return;
+      if (cinemaBusy) {
+        if (cinemaOpen && event.key === 'Escape') { event.preventDefault(); closeCinema(); }
+        return;
+      }
       if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       if (event.target instanceof HTMLElement && event.target.closest('input, textarea, select, [contenteditable]')) return;
       if (event.key === ' ' && event.target instanceof HTMLElement && event.target.closest('button, a')) return;
@@ -300,10 +371,26 @@ function App() {
     }
     window.addEventListener('keydown', handleKey);
     return () => window.removeEventListener('keydown', handleKey);
-  }, [sceneReady]);
+  }, [sceneReady, cinemaOpen, cinemaBusy, closeCinema]);
 
   useEffect(() => {
-    function update() { setFullscreen(Boolean(document.fullscreenElement)); }
+    if (!cinemaBusy) return;
+    const previousFocus = document.activeElement;
+    cinemaDialog.current?.focus({ preventScroll: true });
+    return () => { if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus(); };
+  }, [cinemaBusy]);
+
+  useEffect(() => {
+    let wasFullscreen = Boolean(document.fullscreenElement);
+    function update() {
+      const isFullscreen = Boolean(document.fullscreenElement);
+      setFullscreen(isFullscreen);
+      if (isFullscreen !== wasFullscreen) {
+        setNavigation(state => state.presentationAnswers.length ? { ...state, presentationAnswers: [] } : state);
+        wasFullscreen = isFullscreen;
+      }
+    }
+    update();
     document.addEventListener('fullscreenchange', update);
     return () => document.removeEventListener('fullscreenchange', update);
   }, []);
@@ -320,8 +407,10 @@ function App() {
   return (
     <>
       <main
-        className={`deck theme-${slide.layout}${flyover ? ' flyover' : ''}${sceneReady ? '' : ' is-preparing'}`}
+        ref={deck}
+        className={`deck theme-${slide.layout}${flyover ? ' flyover' : ''}${sceneReady ? '' : ' is-preparing'}${cinemaOpen ? ' is-cinema' : ''}${cinemaReturning ? ' is-cinema-returning' : ''}${easterEggSeen ? ' ending-seen' : ''}`}
         data-slide={slide.id}
+        data-scene={sceneSlide}
         inert={!sceneReady}
         aria-busy={!sceneReady}
         style={{
@@ -329,9 +418,9 @@ function App() {
         } as CSSProperties}
       >
         <div className="glow" aria-hidden="true" />
-        <Scene from={from} slide={slide.id} reduced={reduced} onReady={markSceneReady} />
+        <Scene from={from} slide={sceneSlide} reduced={reduced} onReady={markSceneReady} activePhone={phoneCinema?.slot ?? null} onPhoneClick={openCinema} onCinemaReady={cinemaReady} onCinemaReturned={cinemaReturned} eventSource={deck} playerSurface={playerSurface} endingPrompt={endingPrompt} />
         <div className="reading-shade" aria-hidden="true" />
-        <header className="topbar">
+        <header className="topbar" inert={cinemaBusy}>
           <button className="brand" onClick={first} aria-label="iPhone Duo · Về slide mở đầu">
             <span className="brand-mark" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none">
@@ -353,16 +442,18 @@ function App() {
           className={`slide-frame frame-${slide.layout}`}
           style={{ '--copy-delay': `${reduced ? 0 : contentDelay(from, slide.id)}s` } as CSSProperties}
           aria-labelledby="slide-title"
+          inert={cinemaBusy}
         >
           <SlideContent
             slide={slide}
             revealed={revealed}
             titleId="slide-title"
+            onEndingClick={presentationComplete ? () => openCinema(0) : undefined}
             onNavigate={goToSlide}
             quizTiming={{ seconds: quizSeconds, onSecondsChange: setQuizSeconds, delay: reduced ? 0 : contentDelay(from, slide.id) + .35 }}
           />
         </section>
-        <footer className="bottom-bar">
+        <footer className="bottom-bar" inert={cinemaBusy}>
           <div className="position" role="status">
             <strong>{number(index)}</strong><span>/ {slides.length}</span>
             <div className="progress" aria-hidden="true">
@@ -386,6 +477,47 @@ function App() {
             </button>
           </div>
         </footer>
+        {showEndingPeek && slide.kind === 'closing' && !cinemaOpen && (
+          <button className="ending-invitation" type="button" onClick={() => openCinema(0)} aria-label="One more thing… Mở điện thoại">
+            One more thing…
+          </button>
+        )}
+        {phoneCinema && (
+          <>
+            <div className="phone-cinema-scrim" onClick={closeCinema} />
+            <div
+              ref={cinemaDialog}
+              className="phone-cinema"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Trình phát trên điện thoại"
+              tabIndex={-1}
+              onKeyDown={event => {
+                if (event.key !== 'Tab' || event.target !== event.currentTarget) return;
+                event.preventDefault();
+                (event.shiftKey ? cinemaPlayer.current ?? cinemaClose.current : cinemaClose.current)?.focus();
+              }}
+            >
+              <span className="sr-only" tabIndex={0} onFocus={() => (cinemaPlayer.current ?? cinemaClose.current)?.focus()} />
+              <button ref={cinemaClose} className="phone-cinema-close" onClick={closeCinema} aria-label="Đóng video và quay lại slide">
+                <span aria-hidden="true">×</span>
+              </button>
+              <div ref={playerSurface} className={`phone-cinema-screen${phoneCinema.ready ? ' is-ready' : ''}`}>
+                {phoneCinema.ready && (
+                  <iframe
+                    ref={cinemaPlayer}
+                    title="Rick Astley — Never Gonna Give You Up"
+                    src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&playsinline=1&rel=0"
+                    allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                    allowFullScreen
+                    referrerPolicy="strict-origin-when-cross-origin"
+                  />
+                )}
+              </div>
+              <span className="sr-only" tabIndex={0} onFocus={() => cinemaClose.current?.focus()} />
+            </div>
+          </>
+        )}
       </main>
       {!sceneReady && (
         <div className="preparing" role="status" aria-live="polite">

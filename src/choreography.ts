@@ -76,6 +76,10 @@ const shots: Record<string, Shot> = {
   },
   takeaways: { ...defaultShot, devices: { 1: corners[1], 2: corners[2] } },
   game: { ...defaultShot, devices: corners },
+  'ending-peek': {
+    ...defaultShot,
+    devices: { 0: device(-1.03, -.83, 2.45, .32, .55, { pitch: .16, roll: -.22 }, 'left') },
+  },
 };
 
 export const getShot = (id: string) => shots[id] ?? defaultShot;
@@ -92,7 +96,18 @@ export function newStage() {
 
 export type Stage = ReturnType<typeof newStage>;
 
+export function animateEndingPrompt(stage: Stage, draw: () => void) {
+  const phone = stage.phones[0];
+  const { yaw, roll } = phone;
+  return gsap.timeline({ onUpdate: draw })
+    .to(phone, { yaw: yaw + .04, roll: roll + .025, duration: .65, ease: 'sine.inOut' })
+    .to(phone, { yaw, roll, duration: .9, ease: 'sine.inOut' });
+}
+
 function mobilePose(id: string, pose: Pose, exit: Exit, ratio: number): Pose {
+  if (id === 'ending-peek') {
+    return { ...pose, x: -1.13, size: Math.min(pose.size, ratio * 3.6), roll: -.15, fold: .28 };
+  }
   if (id === 'premium') {
     return { ...pose, x: .2, y: -.23, size: ratio * 6.2 };
   }
@@ -184,6 +199,20 @@ export function animateStage(
   const next = getShot(to);
   const previous = from ? getShot(from) : defaultShot;
   const timeline = gsap.timeline({ onUpdate: draw });
+  if (to === 'ending-peek') {
+    // The one-second wait has already elapsed. Reveal a visible edge now,
+    // rather than adding the normal offscreen flight after that deadline.
+    timeline.set(stage.camera, { distance: next.distance, angle: next.angle }, 0);
+    timeline.set(stage.appearance, { opacity: 0 }, 0);
+    timeline.to(stage.appearance, { opacity: next.opacity ?? 1, duration: .22, ease: 'sine.out' }, 0);
+    for (const slot of slots) {
+      if (!next.devices[slot]) { timeline.set(stage.phones[slot], { size: 0 }, 0); continue; }
+      const target = getPose(to, slot, compact, ratio);
+      timeline.set(stage.phones[slot], { ...target, x: target.x - .04 }, 0);
+      timeline.to(stage.phones[slot], { x: target.x, duration: .32, ease: 'sine.out' }, 0);
+    }
+    return timeline;
+  }
   const priceExit = from === 'product' && to === 'prices';
   const productReturn = from === 'prices' && to === 'product';
   const cameraStart = priceExit ? .78 : 0;
