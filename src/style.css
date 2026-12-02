@@ -105,7 +105,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #d1dcee; outline-offs
 .deck:is(.is-cinema, .is-cinema-returning) .scene { z-index: 9; animation: none; --scene-base-opacity: 1; }
 /* Keep the lower frame masking the phone as it leaves the corner, even when
    the canvas moves above the slide text for cinema. */
-.deck:is([data-slide='lessons'], [data-slide='closing']) .scene { clip-path: inset(0 0 var(--bottom) 0); }
+.deck:is([data-slide='quiz-skimming'], [data-slide='closing']) .scene { clip-path: inset(0 0 var(--bottom) 0); }
 :is(.is-cinema, .is-cinema-returning) .reading-shade { visibility: hidden; }
 .phone-cinema-scrim { position: absolute; inset: 0; z-index: 8; background: #080b12ed; }
 .phone-cinema { position: absolute; inset: 0; z-index: 10; pointer-events: none; outline: none; }
@@ -132,11 +132,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #d1dcee; outline-offs
 }
 
 .topbar {
+  gap: 1rem;
   border-bottom: 1px solid var(--rule);
   color: var(--accent);
   font-size: clamp(.7rem, 1vw, .84rem);
   font-weight: 450;
 }
+
+.topbar > span { min-width: 0; max-width: 56%; text-align: right; font-family: var(--font-mono); font-size: clamp(.69rem, .9vw, .8rem); font-weight: 400; line-height: 1.6; letter-spacing: .065em; text-transform: uppercase; }
 
 .brand {
   display: inline-flex;
@@ -487,7 +490,6 @@ button.agenda-entry:hover { border-color: var(--accent); background: #ffffff04; 
   .proposal-table tr { border-top: 1px solid var(--rule); padding: .45rem 0; }
   .proposal-table tbody th, .proposal-table td { border: 0; padding: .18rem 0; }
   .proposal-table td::before { content: attr(data-label) ' · '; color: var(--accent); font-weight: 700; }
-  .topbar > span { max-width: 56%; text-align: right; }
 }
 
 @media (prefers-reduced-motion: reduce) {

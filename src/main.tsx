@@ -14,7 +14,7 @@ const priceTicks = [0, 20, 40, 60, 80];
 const priceScale = priceTicks.at(-1)! * 1_000_000;
 const number = (index: number) => String(index + 1).padStart(2, '0');
 const questionIds = slides.filter(slide => slide.kind === 'quiz').map(slide => slide.id);
-const endingHintDelayMs = 3500;
+const endingHintDelayMs = 1000;
 const endingPromptDelayMs = 3000;
 const endingVideoTitle = 'CÁCH APPLE THU HÚT KHÁN GIẢ TRONG BUỔI RA MẮT';
 const cinemaVideos = {
@@ -317,11 +317,17 @@ function App() {
   const cinemaBusy = cinemaOpen || cinemaReturning;
   const markSceneReady = useCallback(() => setSceneReady(true), []);
   const slide = slides[index];
+  const chapterNumber = Number(slide.chapter.match(/^(\d+)\./)?.[1]);
+  const agenda = slides.find(item => item.kind === 'agenda');
+  const chapter = agenda?.kind === 'agenda' ? agenda.sections[chapterNumber - 1] : undefined;
+  const headerLabel = slide.kind === 'game' || slide.kind === 'quiz'
+    ? 'Câu hỏi tương tác'
+    : chapter ? `${chapterNumber} · ${chapter.title}` : 'Nguyên lý Marketing · Nhóm 4';
   const from = previous === null ? null : slides[previous].id;
   const shouldReveal = slide.kind === 'quiz' && !revealed;
   const flyover = !reduced && from === 'value' && slide.id === 'premium';
   const presentationComplete = fullscreen && questionIds.length > 0 && questionIds.every(id => presentationAnswers.includes(id));
-  const endingEligible = slide.kind === 'closing' || slide.kind === 'recap';
+  const endingEligible = slide.kind === 'closing' || (slide.id === questionIds.at(-1) && revealed);
   const endingAttention = presentationComplete && !easterEggSeen;
   const remainingEndingSpot = endingVisits.length === 1 ? (endingVisits[0] === 'phone' ? 'listen' : 'phone') : null;
   const endingFollowup = presentationComplete && endingEligible && !cinemaBusy ? remainingEndingSpot : null;
@@ -350,8 +356,8 @@ function App() {
       setEndingPeek(false);
       return;
     }
-    // Start at the slide commit, without waiting for passive effects. Keep
-    // the same deadline when moving from the recap into the closing.
+    // Start when the last answer is revealed, keeping the same deadline
+    // if the presenter moves directly into the closing slide.
     const timeout = window.setTimeout(() => setEndingPeek(true), endingHintDelayMs);
     return () => window.clearTimeout(timeout);
   }, [endingEligible, endingAttention]);
@@ -495,7 +501,7 @@ function App() {
             </span>
             <span>iPhone Duo</span>
           </button>
-          <span>Nguyên lý Marketing · Nhóm 4</span>
+          <span>{headerLabel}</span>
         </header>
         {flyover && previous !== null && (
           <section className="slide-frame outgoing-slide" aria-hidden="true" inert>

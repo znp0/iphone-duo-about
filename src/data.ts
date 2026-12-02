@@ -157,7 +157,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'product',
-    chapter: 'Giới thiệu sản phẩm',
+    chapter: '1.1 · Giới thiệu sản phẩm',
     title: 'Mẫu iPhone gập đầu tiên của Apple',
     intro: `Apple phát triển iPhone và iOS. Phạm vi: thị trường Việt Nam, giá ghi nhận ngày 28/11/2026. Giá từ ${formatMillions(baseDuo.price)} triệu đồng cho bản ${baseDuo.storage}. So sánh đối thủ ở bản ${comparisonStorage}.`,
     sources: ['appleDuo', 'appleLaunch', 'appleStore'],
@@ -166,7 +166,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'prices',
-    chapter: 'So sánh giá',
+    chapter: '1.2 · So sánh giá',
     title: 'So sánh giá với đối thủ',
     intro: 'Điện thoại gập dạng sách · Đơn vị: triệu đồng',
     note: `Bản ${comparisonStorage} · Mốc so sánh: Việt Nam, 28/11/2026. Huawei dùng giá niêm yết công bố mở bán; OPPO dùng giá nhà bán lẻ. Các giá chưa tính ưu đãi có điều kiện.`,
@@ -175,7 +175,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'gap',
-    chapter: 'So sánh giá',
+    chapter: '1.2 · So sánh giá',
     title: 'Nhận xét mức giá',
     intro: 'iPhone Duo có giá cao nhất trong nhóm khảo sát.',
     note: 'Tỷ lệ chênh = (giá Duo − giá đối thủ) ÷ giá đối thủ × 100%.',
@@ -185,7 +185,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'internal',
-    chapter: 'Yếu tố bên trong',
+    chapter: '1.3 · Yếu tố bên trong',
     title: 'Apple định giá từ những yếu tố nào?',
     points: [
       { title: 'Chi phí R&D, sản xuất', text: 'Thiết kế gập, màn hình kép, bản lề và chip làm tăng chi phí. Apple không công bố chi phí đơn vị.' },
@@ -199,7 +199,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'external',
-    chapter: 'Yếu tố bên ngoài',
+    chapter: '1.4 · Yếu tố bên ngoài',
     title: 'Người mua cân nhắc điều gì?',
     points: [
       { title: 'Giá trị cảm nhận', text: 'Trải nghiệm, thiết kế, đa nhiệm và tích hợp hệ sinh thái.' },
@@ -213,7 +213,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'value',
-    chapter: 'Chiến lược giá · Hớt váng',
+    chapter: '2.1 · Chiến lược giá · Hớt váng',
     title: 'Dấu hiệu định giá hớt váng',
     points: [
       { title: 'Dẫn chứng', text: 'Giá ra mắt từ 64,999 triệu đồng, cao hơn giá khởi điểm iPhone 18 Pro Max 23 triệu đồng.' },
@@ -226,7 +226,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'premium',
-    chapter: 'Chiến lược giá · Giá trị cảm nhận',
+    chapter: '2.2 · Chiến lược giá · Giá trị cảm nhận',
     title: 'Định giá dựa trên giá trị cảm nhận',
     points: [
       { title: 'Dẫn chứng', text: 'Duo 512GB giá 71,499 triệu đồng, cao hơn Fold8 512GB khoảng 34,9%.' },
@@ -239,7 +239,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'tiers',
-    chapter: 'Định giá theo phiên bản',
+    chapter: '2.3 · Định giá theo phiên bản',
     title: 'Bốn mức giá theo dung lượng',
     intro: 'Định giá theo dòng sản phẩm và phiên bản: phân tầng nhu cầu lưu trữ.',
     sources: ['appleStore', 'openstaxTactics'],
@@ -248,7 +248,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'fit',
-    chapter: 'Chính sách điều chỉnh giá',
+    chapter: '2.4 · Chính sách điều chỉnh giá',
     title: 'Giá tâm lý và thu cũ đổi mới',
     points: [
       { title: 'Giá tâm lý', text: '64.999.000đ, sát dưới ngưỡng 65 triệu đồng.' },
@@ -260,7 +260,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'payment',
-    chapter: 'Hỗ trợ mua hàng',
+    chapter: '2.5 · Hỗ trợ mua hàng',
     title: 'Trả góp và dịch vụ đi kèm',
     points: [
       { title: 'Thẻ tín dụng đủ điều kiện', text: 'Trả góp 0% tối đa 12 tháng.' },
@@ -273,7 +273,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'storage',
-    chapter: 'Đánh giá · Điểm phù hợp',
+    chapter: '3.1 · Đánh giá · Điểm phù hợp',
     title: 'Những điểm đã làm tốt',
     points: [
       { title: 'Định vị cao cấp', text: 'Giá cao tách Duo khỏi iPhone thường và các máy gập khác.' },
@@ -287,7 +287,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'barrier',
-    chapter: 'Đánh giá · Hạn chế',
+    chapter: '3.2 · Đánh giá · Hạn chế',
     title: 'Những điểm còn hạn chế',
     points: [
       { title: 'Giá khởi điểm cao', text: 'Gần 65 triệu đồng thu hẹp nhóm khách có thể mua.' },
@@ -301,7 +301,7 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'rivals',
-    chapter: 'Phản ứng của đối thủ',
+    chapter: '3.3 · Phản ứng của đối thủ',
     title: 'Đối thủ có đứng yên không?',
     rows: [
       {
@@ -342,36 +342,52 @@ export const slides: readonly Slide[] = [
   },
   {
     id: 'recommendations',
-    chapter: 'Đề xuất chính sách giá',
-    title: 'Hai phương án thử nghiệm',
+    chapter: '3.4 · Đề xuất chính sách giá',
+    title: 'Hướng điều chỉnh chính sách giá',
     rows: [
       {
-        change: 'Combo máy 256GB + ốp lưng giá 65,999 triệu đồng.',
-        benefit: 'Khách tiết kiệm 1,299 triệu khi mua cả máy và ốp. Theo dõi lãi gộp mỗi đơn.',
-        tradeoff: 'Combo có thể giảm lãi trên phụ kiện.',
+        change: 'Gói Duo 256GB + AppleCare+ giá 68,999 triệu đồng, tiết kiệm 4,999 triệu so với mua riêng.',
+        benefit: 'Giảm lo ngại về chi phí sửa chữa, tăng giá trị cảm nhận khi mua chính hãng.',
+        tradeoff: 'Ưu đãi làm giảm lãi gộp; cần xác định thời hạn AppleCare+ và tính chi phí hỗ trợ.',
       },
       {
-        change: 'Thu cũ: trợ thêm 2 triệu đồng ngoài giá trị máy cũ.',
-        benefit: 'Khuyến khích nâng cấp. Theo dõi tỷ lệ nâng cấp.',
-        tradeoff: 'Tăng chi phí 2 triệu đồng trên mỗi đơn nhận ưu đãi.',
+        change: 'Khi nguồn cung ổn định: Trả góp 0% trong 24 tháng và combo máy + ốp lưng.',
+        benefit: 'Tiếp cận khách nhạy cảm về giá khi đã đáp ứng được nhu cầu, giữ giá niêm yết.',
+        tradeoff: 'Tăng chi phí hỗ trợ trả góp và ưu đãi phụ kiện; cần kiểm soát lãi gộp mỗi đơn.',
       },
     ],
-    note: 'Cả hai là đề xuất thử nghiệm trong bốn tuần. Giá combo và mức trợ giá là giả định của nhóm.',
+    note: 'Giá gói và mức tiết kiệm là giả định của nhóm. Mỗi phương án thử nghiệm bốn tuần; theo dõi tỷ lệ mua và lãi gộp mỗi đơn.',
     sources: ['appleLaunch', 'appleStore'],
     layout: 'stage',
     kind: 'proposals',
   },
   {
     id: 'takeaways',
-    chapter: 'Kết luận',
-    title: 'Giá cao phù hợp khi khách cảm nhận đủ khác biệt',
+    chapter: '4.1 · Kết luận',
+    title: 'Chiến lược định giá của Apple: Tối đa hóa giá trị cảm nhận',
     points: [
-      { title: 'Điểm tựa của mức giá', text: 'Thiết kế gập, trải nghiệm iOS và hệ sinh thái cùng hỗ trợ định vị cao cấp.' },
-      { title: 'Điều kiện để thuyết phục', text: 'Khách hàng phải thấy đủ lợi ích để chấp nhận phần giá cao hơn đối thủ.' },
+      { title: 'Mức giá', text: 'Cao hơn đối thủ 10–34,9% ở bản 512GB, vì Apple định giá theo giá trị cảm nhận.' },
+      { title: 'Chiến lược', text: 'Hớt váng, theo giá trị, theo dòng sản phẩm, giá tâm lý; thu cũ, trả góp, dịch vụ làm mềm giá.' },
+      { title: 'Đánh giá', text: 'Phù hợp khách mục tiêu: cháy hàng dù giá cao; điểm yếu là thiếu hàng và lỗi màn hình trong.' },
+      { title: 'Điều chỉnh', text: 'Giữ giá khi cầu vượt cung; khác biệt bằng AppleCare+ và ưu tiên khách Trade In; mở ưu đãi khi đủ hàng.' },
     ],
-    sources: ['appleDuo', 'openstaxPolicy', 'openstaxNew', 'openstaxTactics'],
+    sources: ['appleStore', 'samsungFold'],
     layout: 'corners',
     kind: 'points',
+  },
+  {
+    id: 'lessons',
+    chapter: '4.2 · Bài học về quản trị giá',
+    title: 'Bài học về quản trị giá trong marketing',
+    points: [
+      { title: 'Giá gắn với giá trị và định vị', text: 'Không nhất thiết rẻ hơn đối thủ nếu khách thấy đủ khác biệt.' },
+      { title: 'Giá là một hệ thống', text: 'Phối hợp giá niêm yết, ưu đãi, thanh toán và dịch vụ.' },
+      { title: 'Lợi thế không vĩnh viễn', text: 'Đối thủ sẽ sao chép ưu đãi; theo dõi họ và ưu tiên thứ khó sao chép.' },
+      { title: 'Theo cung – cầu thực tế', text: 'Khi cầu vượt cung, giảm giá theo đối thủ chỉ làm mất lợi nhuận.' },
+    ],
+    sources: ['openstaxPolicy', 'openstaxNew', 'openstaxTactics'],
+    layout: 'stage',
+    kind: 'recap',
   },
   {
     id: 'game',
@@ -431,19 +447,6 @@ export const slides: readonly Slide[] = [
     sources: ['tradeIn'],
     layout: 'stage',
     kind: 'quiz',
-  },
-  {
-    id: 'lessons',
-    chapter: 'Bài học rút ra',
-    title: 'Ba điều cần nhớ về định giá',
-    points: [
-      { title: 'So sánh cùng điều kiện', text: 'Cùng dung lượng, thị trường và loại giá. Tách giá niêm yết khỏi giá sau ưu đãi.' },
-      { title: 'Giải thích giá bằng giá trị', text: 'Giá cao cần gắn với lợi ích khách hàng cảm nhận. Một mức giá cao chưa đủ để khẳng định chiến lược hớt váng.' },
-      { title: 'Đo hiệu quả sau điều chỉnh', text: 'Thu cũ và trả góp cần được đánh giá qua chuyển đổi, tổng tiền khách trả và lợi nhuận sau ưu đãi.' },
-    ],
-    sources: ['openstaxPolicy', 'openstaxNew', 'openstaxTactics'],
-    layout: 'stage',
-    kind: 'recap',
   },
   {
     id: 'closing',
