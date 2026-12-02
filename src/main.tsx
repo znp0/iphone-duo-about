@@ -118,8 +118,8 @@ function SlideBody({ slide, revealed, quizTiming, onNavigate }: { slide: Slide; 
     case 'agenda':
       return (
         <ol className="agenda-list">
-          {slide.sections.map(({ title, text, target }) => {
-            const content = <><span className="agenda-page" aria-hidden="true">{number(slides.findIndex(item => item.id === target))}</span><span className="agenda-text"><strong>{title}</strong><span>{text}</span></span></>;
+          {slide.sections.map(({ title, text, target }, index) => {
+            const content = <><span className="agenda-number" aria-hidden="true">{index + 1}</span><span className="agenda-text"><strong>{title}</strong><span>{text}</span></span></>;
             return (
               <li key={target}>
                 {onNavigate ? <button type="button" className="agenda-entry" onClick={() => onNavigate(target)}>{content}</button> : <div className="agenda-entry">{content}</div>}

@@ -269,9 +269,9 @@ h1 {
 .kind-agenda { max-width: 66rem; }
 .kind-agenda h1 { font-size: clamp(2rem, 4.4vw, 4rem); }
 .agenda-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 2.5rem; padding: 0; margin: clamp(1.25rem, 4vh, 2.5rem) 0 0; list-style: none; }
-.agenda-entry { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: baseline; gap: 1rem; width: 100%; padding: 1rem .25rem; border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink); text-align: left; }
+.agenda-entry { display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); align-items: start; gap: 1rem; width: 100%; height: 100%; padding: 1.2rem .25rem; border: 0; border-top: 1px solid var(--rule); background: transparent; color: var(--ink); text-align: left; }
 button.agenda-entry:hover { border-color: var(--accent); background: #ffffff04; }
-.agenda-page { color: var(--accent); font: 400 .85rem var(--font-mono); }
+.agenda-number { color: var(--accent); font: 400 clamp(1.65rem, 2.5vw, 2.3rem)/1.1 var(--font-display); }
 .agenda-text { display: grid; gap: .4rem; }
 .agenda-text strong { font-size: clamp(1rem, 1.65vw, 1.35rem); font-weight: 500; }
 .agenda-text > span { color: var(--muted); font-size: 1rem; line-height: 1.5; }
