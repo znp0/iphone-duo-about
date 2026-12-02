@@ -165,6 +165,26 @@ function SlideBody({ slide, revealed, quizTiming, onNavigate }: { slide: Slide; 
           ))}
         </dl>
       );
+    case 'rivals':
+      return (
+        <>
+          <div className="rival-grid" aria-label="So sánh ưu đãi Apple, Samsung và OPPO">
+            {['Apple', 'Samsung', 'OPPO'].map((brand, index) => (
+              <section className="rival-brand" key={brand} aria-label={brand}>
+                <h2>{brand}</h2>
+                <dl className="rival-offers">
+                  {slide.rows.map(({ policy, offers }) => (
+                    <div className={`rival-offer${offers[index].highlight ? ' rival-highlight' : ''}`} key={policy}>
+                      <dt>{policy}</dt>
+                      <dd>{offers[index].text}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            ))}
+          </div>
+        </>
+      );
     case 'proposals':
       return (
         <table className="proposal-table">

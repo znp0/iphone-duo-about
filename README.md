@@ -1,6 +1,6 @@
 # iPhone Duo — chiến lược và chính sách giá
 
-Bài thuyết trình web gồm 23 slide tiếng Việt cho môn Nguyên lý Marketing. Mục lục nằm sau trang mở đầu; phần bài học tổng hợp nằm sau bốn câu hỏi, trước trang cảm ơn. Nhấp một mục trong mục lục để chuyển đến phần đó.
+Bài thuyết trình web gồm 24 slide tiếng Việt cho môn Nguyên lý Marketing. Mục lục nằm sau trang mở đầu; phần bài học tổng hợp nằm sau bốn câu hỏi, trước trang cảm ơn. Nhấp một mục trong mục lục để chuyển đến phần đó.
 
 [Yêu cầu bài tập](docs/requirement.md) và [bản tham chiếu](docs/reference-plan.pdf): tài liệu gốc.
 
@@ -17,7 +17,7 @@ npm run dev
 
 ## Trình chiếu
 
-Dùng phím mũi tên, Page Up/Down, Space hoặc các nút điều hướng. Với câu hỏi, lần tiến đầu hiện đáp án, lần tiếp theo chuyển slide. Nút toàn màn hình đổi giữa mở và thoát. In từ trình duyệt để lưu bản PDF đủ 23 slide, có đáp án và nguồn.
+Dùng phím mũi tên, Page Up/Down, Space hoặc các nút điều hướng. Với câu hỏi, lần tiến đầu hiện đáp án, lần tiếp theo chuyển slide. Nút toàn màn hình đổi giữa mở và thoát. In từ trình duyệt để lưu bản PDF đủ 24 slide, có đáp án và nguồn.
 
 Ở slide “Câu hỏi”, nhấp vào số `15` trong phần giới thiệu để đổi thời gian mỗi câu (1–999 giây), nhấn Enter hoặc nhấp ra ngoài để lưu. Mỗi câu bắt đầu đếm ngược sau khi nội dung hiện ra; hết giờ vẫn chờ người dẫn công bố đáp án. Mặc định được đặt tại `DEFAULT_QUIZ_SECONDS` trong `src/QuizTiming.tsx`.
 

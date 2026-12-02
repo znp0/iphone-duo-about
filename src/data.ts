@@ -117,6 +117,7 @@ type SlideContent =
   | { kind: 'recap'; points: Point[] }
   | { kind: 'agenda'; sections: { title: string; text: string; target: string }[] }
   | { kind: 'limits'; points: Point[] }
+  | { kind: 'rivals'; rows: { policy: string; offers: readonly { text: string; highlight?: boolean }[] }[] }
   | { kind: 'proposals'; rows: { change: string; benefit: string; tradeoff: string }[] }
   | { kind: 'quiz'; quiz: Quiz };
 
@@ -299,6 +300,47 @@ export const slides: readonly Slide[] = [
     sources: ['appleStore', 'samsungFold'],
     layout: 'stage',
     kind: 'limits',
+  },
+  {
+    id: 'rivals',
+    chapter: 'Phản ứng của đối thủ',
+    title: 'Đối thủ có đứng yên không?',
+    rows: [
+      {
+        policy: 'Thu cũ đổi mới',
+        offers: [
+          { text: 'Tín dụng 4,3–26,5 triệu theo giá trị máy cũ' },
+          { text: 'Trợ thêm 2 triệu hoặc giảm 1 triệu' },
+          { text: 'Trợ giá đến 4 triệu', highlight: true },
+        ],
+      },
+      {
+        policy: 'Trả góp 0%',
+        offers: [
+          { text: 'Tối đa 12 tháng' },
+          { text: 'Đến 24 tháng', highlight: true },
+          { text: 'Chưa ghi nhận' },
+        ],
+      },
+      {
+        policy: 'Phụ kiện',
+        offers: [
+          { text: 'Không ưu đãi mua kèm' },
+          { text: 'Giảm 30%', highlight: true },
+          { text: 'Chưa ghi nhận' },
+        ],
+      },
+      {
+        policy: 'Dịch vụ tặng kèm',
+        offers: [
+          { text: '3 tháng Apple Music' },
+          { text: '6 tháng Google AI Pro (đến 3 triệu)' },
+          { text: 'Chưa ghi nhận' },
+        ],
+      },
+    ],
+    layout: 'stage',
+    kind: 'rivals',
   },
   {
     id: 'recommendations',

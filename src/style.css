@@ -359,6 +359,16 @@ button.agenda-entry:hover { border-color: var(--accent); background: #ffffff04; 
 .point dd { margin: .3rem 0 0; font-size: clamp(.83rem, 1.21vw, 1.05rem); line-height: 1.55; color: var(--muted); }
 .layout-corners .points { background: #14192320; }
 
+.kind-rivals { min-width: 0; }
+.rival-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(1.2rem, 3.5vw, 3rem); margin-top: clamp(1.5rem, 4vh, 2.5rem); text-align: left; }
+.rival-brand { display: grid; grid-template-rows: subgrid; grid-row: span 5; border-top: 1px solid var(--accent); }
+.rival-brand h2 { margin: 0; padding: .65rem 0 .8rem; color: var(--ink); font: 450 clamp(1.45rem, 2.4vw, 2.1rem)/1.2 var(--font-display); letter-spacing: -.025em; }
+.rival-offers { display: contents; }
+.rival-offer { min-width: 0; padding: clamp(.55rem, 1.5vh, .85rem) 0; border-top: 1px solid var(--rule); }
+.rival-offer dt { color: var(--accent); font: 400 clamp(.67rem, .85vw, .75rem)/1.5 var(--font-mono); }
+.rival-offer dd { margin: .3rem 0 0; color: var(--muted); font-size: clamp(.88rem, 1.3vw, 1.1rem); line-height: 1.5; }
+.rival-highlight dd { color: var(--ink); font-weight: 550; }
+
 .proposal-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: clamp(1rem, 3.4vh, 2rem); text-align: left; }
 .proposal-table th, .proposal-table td { border-bottom: 1px solid var(--rule); padding: clamp(.45rem, 1.8vh, 1rem) .75rem; vertical-align: top; line-height: 1.45; }
 .proposal-table thead th { color: var(--accent); font-family: var(--font-mono); font-size: .75rem; font-weight: 400; text-transform: uppercase; letter-spacing: .06em; }
@@ -443,6 +453,9 @@ button.agenda-entry:hover { border-color: var(--accent); background: #ffffff04; 
 @keyframes preparing-progress { from { transform: translateX(-100%); } to { transform: translateX(350%); } }
 
 @media (max-width: 759px), (max-aspect-ratio: 28/25) {
+  .rival-grid { grid-template-columns: 1fr; row-gap: 1.25rem; }
+  .rival-brand { display: block; grid-row: auto; }
+  .rival-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1.2rem; margin: 0; }
   .agenda-list { grid-template-columns: 1fr; gap: 0; }
   .agenda-entry { padding-block: .65rem; }
   .kind-recap .points { grid-template-columns: 1fr; gap: .35rem; }
@@ -501,6 +514,9 @@ button.agenda-entry:hover { border-color: var(--accent); background: #ffffff04; 
   .print-deck .layout-closing .slide-copy { transform: none; }
   .print-deck h1 { font-size: 30pt; }
   .print-deck .points { background: none; }
+  .print-deck .rival-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .print-deck .rival-brand { display: grid; grid-template-rows: subgrid; grid-row: span 5; }
+  .print-deck .rival-offers { display: contents; }
   .print-deck .gap-figure, .print-deck .tier-grid > div, .print-deck .options li { background: #f1f4f9; }
   .print-deck .options .correct { background: #d1dcee; }
   .print-deck .price-bar { color: #111820; background: #d7dee9; }
